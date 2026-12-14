@@ -1,23 +1,320 @@
 
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #090909;
+  --panel: #12110e;
+  --gold: #c9a45d;
+  --gold-light: #ead39b;
+  --text: #eee8dc;
+  --muted: #918a7d;
+  --border: rgba(201,164,93,.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 5%, #241b0e 0%, transparent 45%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--gold-light);
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .08;
+  z-index: 10;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E");
+}
+
+.topbar {
+  min-height: 76px;
+  padding: 18px 5%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(9,9,9,.92);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gold-light);
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.brand-mark {
+  border: 1px solid var(--gold);
+  padding: 8px 10px;
+  color: var(--gold);
+}
+
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.topbar nav a {
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+.telegram-link {
+  color: var(--gold) !important;
+}
+
+main {
+  width: min(1200px, 90%);
+  margin: auto;
+}
+
+.hero {
+  min-height: 650px;
+  padding: 110px 0 75px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-kicker,
+.eyebrow,
+.gold-label,
+.section-index {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.hero-crown {
+  color: var(--gold);
+  font-size: 42px;
+  margin: 25px 0;
+}
+
+.hero h1 {
+  max-width: 900px;
+  margin: 25px 0;
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(58px, 10vw, 120px);
+  line-height: .9;
+  letter-spacing: -3px;
+  font-weight: 600;
+}
+
+.hero h1 em {
+  color: #fff;
+  font-weight: 400;
+}
+
+.hero-copy {
+  max-width: 570px;
+  color: #c0b8aa;
+  font-size: 17px;
+}
+
+.gold-button {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 25px;
+  padding: 15px 28px;
+  background: linear-gradient(120deg, #b38b48, #ead39b);
+  color: #100d08;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.hero-foot {
+  margin-top: 55px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.intro {
+  padding: 90px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.intro h2,
+.section-heading h2 {
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(38px, 6vw, 65px);
+  line-height: 1;
+}
+
+.intro h2 em,
+.section-heading h2 em {
+  color: white;
+}
+
+.intro-text {
+  max-width: 650px;
+  color: #b7afa2;
+  font-size: 17px;
+}
+
+.nominations {
+  padding: 90px 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.nomination-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
 .nomination-card {
+  position: relative;
+  display: block;
+  min-height: 210px;
   width: 100%;
+  padding: 28px;
+  overflow: hidden;
   text-align: left;
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, #1b1710, #0d0c0a 75%);
   cursor: pointer;
-  color: inherit;
-  font: inherit;
+  transition: .25s ease;
+}
+
+.nomination-card:hover {
+  border-color: var(--gold-light);
+  transform: translateY(-3px);
+  background: linear-gradient(145deg, #302313, #100e0a 75%);
+}
+
+.nomination-card.featured {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, #302313, #120e08 72%);
+  box-shadow: inset 0 0 32px rgba(196,157,78,.08);
+}
+
+.card-number {
+  display: block;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.card-symbol {
+  display: block;
+  margin: 20px 0;
+  color: var(--gold-light);
+  font-size: 25px;
+}
+
+.nomination-card h3 {
+  margin: 0;
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px;
+  font-weight: 500;
+}
+
+.nomination-card.featured h3 {
+  font-size: 36px;
 }
 
 .card-open {
   display: block;
   margin-top: 18px;
-  color: #d8b76c;
-  font-size: 11px;
-  letter-spacing: 1.5px;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 2px;
 }
 
+.notice {
+  margin-top: 25px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vote-panel {
+  padding: 65px 30px;
+  margin-bottom: 80px;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: #14110c;
+}
+
+.panel-star {
+  color: var(--gold);
+  font-size: 35px;
+}
+
+.vote-panel h2 {
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 45px;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 35px 5%;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.footer-brand {
+  color: var(--gold-light);
+}
+
+/* ЭКРАН ГОЛОСОВАНИЯ */
+
 .vote-screen {
-  padding: 30px 0;
-  color: #f4ead5;
+  padding: 45px 0;
+  color: var(--text);
 }
 
 .vote-screen[hidden] {
@@ -25,22 +322,23 @@
 }
 
 .back-button {
-  border: 1px solid #806638;
+  border: 1px solid var(--gold);
   background: transparent;
-  color: #e3c47e;
+  color: var(--gold-light);
   padding: 13px 18px;
   margin-bottom: 30px;
   cursor: pointer;
 }
 
 .vote-screen h2 {
-  color: #e3c47e;
-  font-size: clamp(26px, 5vw, 42px);
+  color: var(--gold-light);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(35px, 6vw, 55px);
   margin: 12px 0;
 }
 
 .vote-description {
-  color: #aaa;
+  color: var(--muted);
   margin-bottom: 24px;
 }
 
@@ -52,22 +350,23 @@
 
 .candidate-card {
   min-height: 90px;
-  padding: 17px;
+  padding: 20px;
   text-align: left;
-  border: 1px solid #51432c;
+  border: 1px solid var(--border);
   background: #17130d;
-  color: #f4ead5;
+  color: var(--text);
   cursor: pointer;
+  transition: .2s;
 }
 
 .candidate-card.selected {
-  border-color: #e3c47e;
+  border-color: var(--gold-light);
   background: #302313;
 }
 
 .candidate-number {
   display: block;
-  color: #c5a45f;
+  color: var(--gold);
   font-size: 11px;
   margin-bottom: 10px;
 }
@@ -79,7 +378,7 @@
 
 .candidate-select {
   display: block;
-  color: #c5a45f;
+  color: var(--gold);
   font-size: 10px;
   margin-top: 12px;
   letter-spacing: 1px;
@@ -89,25 +388,57 @@
   width: 100%;
   margin-top: 24px;
   padding: 17px;
-  border: 1px solid #d8b76c;
-  background: #b18a43;
+  border: 1px solid var(--gold);
+  background: linear-gradient(120deg, #b38b48, #ead39b);
   color: #120e08;
   font-weight: bold;
   cursor: pointer;
 }
 
 .vote-submit:disabled {
-  opacity: 0.4;
+  opacity: .4;
   cursor: not-allowed;
 }
 
 .vote-message {
-  color: #c7b991;
+  color: var(--muted);
   font-size: 13px;
   margin-top: 14px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 700px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .topbar nav {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .hero {
+    min-height: 560px;
+    padding: 75px 0;
+  }
+
+  .nomination-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .nomination-card.featured h3 {
+    font-size: 30px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  footer {
+    flex-direction: column;
+  }
+
   .candidate-grid {
     grid-template-columns: 1fr;
   }
