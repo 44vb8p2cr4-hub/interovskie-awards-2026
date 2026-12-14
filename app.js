@@ -1,88 +1,164 @@
-const SUPABASE_URL = "https://wiqippxsrgllmflwvkgi.supabase.co";
-const SUPABASE_KEY = "sb_publishable_0rSi161fp6qiAo7tSz_Ysw_LNHbXPt2";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const nominations = [
+  {
+    slug: "king",
+    title: "INTEROVSKIY KING",
+    candidates: ["Шейх", "Жан", "Юки", "Фишер", "Аид", "Тхам"]
+  },
+  {
+    slug: "queen",
+    title: "INTEROVSKIY QUEEN",
+    candidates: ["Лина", "Лия", "Касти", "Вайлес", "Диора", "Хису"]
+  },
+  {
+    slug: "couple",
+    title: "Пара года",
+    candidates: [
+      "Марти Жан", "Шейх Тамерлан", "Риндо Касти",
+      "Шейх Саня", "Хису Амир", "Фрайт Мэвис",
+      "Фархад Фрайт", "Жан Эмир", "Аид Ричи", "Тимур Лия"
+    ]
+  },
+  {
+    slug: "newcomer",
+    title: "Нью года",
+    candidates: ["Фишер", "Хису", "Кико", "Марти"]
+  },
+  {
+    slug: "design",
+    title: "Оформление года",
+    candidates: ["Мики", "Фишер", "Риндо", "Лина", "Костя", "Вайлес"]
+  },
+  {
+    slug: "meme",
+    title: "Мем года",
+    candidates: [
+      "Не злить Аида", "Шалава деревянная", "Мэвис др",
+      "Ричи рыба", "Моя сучка в рамку", "Извинения Юки",
+      "Войдовская"
+    ]
+  },
+  {
+    slug: "member",
+    title: "Участник года",
+    candidates: ["Риндо", "Фишер", "Ди", "Хису", "Алан", "Айсог"]
+  },
+  {
+    slug: "admin",
+    title: "Админ года",
+    candidates: [
+      "Юки", "Шейх", "Касти", "Лия", "Марти",
+      "Лина", "Вайлес", "Кико", "Рене"
+    ]
+  },
+  {
+    slug: "shame",
+    title: "Позор года",
+    candidates: ["Фархад", "Фрайт", "Мэвис", "Тимур", "Лаура"]
+  },
+  {
+    slug: "interaction",
+    title: "Интерактив года",
+    candidates: [
+      "Какое ты божество греческой мифологии",
+      "Ассоциации от Марти",
+      "Твой талисман и твоя сила во вселенной Леди Баг и Супер-Кот",
+      "Кто вы из Атаки титанов",
+      "Кто ты из стримеров и ютуберов",
+      "Какая ты принцесса Диснея",
+      "Кто ты из Marvel"
+    ]
+  }
+];
 
 const grid = document.querySelector("#nominationGrid");
 
-async function loadNominations() {
-  grid.innerHTML = "<p>Загрузка номинаций...</p>";
-
-  const { data: nominations, error } = await db
-    .from("nominations")
-    .select("id, slug, title, sort_order")
-    .eq("is_active", true)
-    .order("sort_order");
-
-  if (error) {
-    grid.innerHTML = "<p>Не удалось загрузить номинации.</p>";
-    console.error(error);
-    return;
-  }
-
+if (grid) {
   grid.innerHTML = nominations.map((item, index) => `
-    <article class="nomination-card ${
-      item.slug === "king" || item.slug === "queen" ? "featured" : ""
-    }">
-      <span class="card-number">
-        ${String(index + 1).padStart(2, "0")} / CATEGORY
-      </span>
-      <span class="card-symbol">✦</span>
-      <h3>${escapeHTML(item.title)}</h3>
-      <div class="candidate-list" id="candidates-${item.id}">
-        Загрузка участников...
+    <button class="nomination-card ${index < 2 ? "featured" : ""}"
+      data-nomination="${item.slug}">
+      <span class="card-number">${String(index + 1).padStart(2, "0")} / NOMINATION</span>
+      <span class="card-symbol">${index < 2 ? "♛" : "✦"}</span>
+      <h3>${item.title}</h3>
+      <span class="card-open">ОТКРЫТЬ НОМИНАЦИЮ →</span>
+    </button>
+  `).join("");
+}
+
+const main = document.querySelector("main");
+
+if (main && grid) {
+  const voteScreen = document.createElement("section");
+  voteScreen.id = "voteScreen";
+  voteScreen.className = "vote-screen";
+  voteScreen.hidden = true;
+  grid.parentElement.appendChild(voteScreen);
+
+  grid.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-nomination]");
+    if (!card) return;
+
+    const nomination = nominations.find(
+      item => item.slug === card.dataset.nomination
+    );
+    if (!nomination) return;
+
+    grid.hidden = true;
+    voteScreen.hidden = false;
+
+    voteScreen.innerHTML = `
+      <button class="back-button" id="backToNominations">
+        ← НАЗАД К НОМИНАЦИЯМ
+      </button>
+      <p class="gold-label">INTEROVSKIE AWARDS 2026</p>
+      <h2>${nomination.title}</h2>
+      <p class="vote-description">Выбери одного кандидата</p>
+      <div class="candidate-grid">
+        ${nomination.candidates.map((candidate, index) => `
+          <button class="candidate-card" data-candidate="${index}">
+            <span class="candidate-number">
+              ${String(index + 1).padStart(2, "0")}
+            </span>
+            <span class="candidate-name">${candidate}</span>
+            <span class="candidate-select">ВЫБРАТЬ</span>
+          </button>
+        `).join("")}
       </div>
-    </article>
-  `).join("");
+      <button class="vote-submit" id="voteSubmit" disabled>
+        ПРОГОЛОСОВАТЬ
+      </button>
+      <p class="vote-message" id="voteMessage">
+        Отправка голосов пока не подключена.
+      </p>
+    `;
 
-  for (const item of nominations) {
-    await loadCandidates(item.id);
-  }
+    let selectedCandidate = null;
+
+    voteScreen.querySelectorAll(".candidate-card").forEach(button => {
+      button.addEventListener("click", () => {
+        voteScreen.querySelectorAll(".candidate-card").forEach(card => {
+          card.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+        selectedCandidate = nomination.candidates[
+          Number(button.dataset.candidate)
+        ];
+
+        voteScreen.querySelector("#voteSubmit").disabled = false;
+        voteScreen.querySelector("#voteMessage").textContent =
+          `Выбран кандидат: ${selectedCandidate}`;
+      });
+    });
+
+    voteScreen.querySelector("#voteSubmit").addEventListener("click", () => {
+      voteScreen.querySelector("#voteMessage").textContent =
+        "Выбор сделан. Подключение безопасной отправки голосов будет следующим шагом.";
+    });
+
+    voteScreen.querySelector("#backToNominations").addEventListener("click", () => {
+      voteScreen.hidden = true;
+      grid.hidden = false;
+    });
+  });
 }
-
-async function loadCandidates(nominationId) {
-  const container = document.querySelector(
-    `#candidates-${nominationId}`
-  );
-
-  const { data, error } = await db
-    .from("candidates")
-    .select("id, display_name, photo_url")
-    .eq("nomination_id", nominationId)
-    .eq("is_active", true)
-    .order("sort_order");
-
-  if (error) {
-    container.textContent = "Не удалось загрузить участников.";
-    console.error(error);
-    return;
-  }
-
-  container.innerHTML = data.map(candidate => `
-    <div class="candidate">
-      ${
-        candidate.photo_url
-          ? `<img src="${escapeHTML(candidate.photo_url)}"
-                  alt=""
-                  class="candidate-photo">`
-          : ""
-      }
-      <span>${escapeHTML(candidate.display_name)}</span>
-    </div>
-  `).join("");
-}
-
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[character]);
-}
-
-loadNominations();
