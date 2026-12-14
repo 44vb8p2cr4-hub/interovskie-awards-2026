@@ -1,81 +1,88 @@
+const SUPABASE_URL = "https://wiqippxsrgllmflwvkgi.supabase.co";
+const SUPABASE_KEY = "ВСТАВЬ_СЮДА_СВОЙ_PUBLISHABLE_KEY";
 
-const nominations = [
-  {
-    number: "01",
-    title: "INTEROVSKIY KING",
-    subtitle: "KING OF THE YEAR",
-    symbol: "♛",
-    featured: true
-  },
-  {
-    number: "02",
-    title: "INTEROVSKIY QUEEN",
-    subtitle: "QUEEN OF THE YEAR",
-    symbol: "♛",
-    featured: true
-  },
-  {
-    number: "03",
-    title: "Пара года",
-    subtitle: "COUPLE OF THE YEAR",
-    symbol: "♡"
-  },
-  {
-    number: "04",
-    title: "Нью года",
-    subtitle: "NEWCOMER OF THE YEAR",
-    symbol: "✦"
-  },
-  {
-    number: "05",
-    title: "Оформление года",
-    subtitle: "DESIGN OF THE YEAR",
-    symbol: "❖"
-  },
-  {
-    number: "06",
-    title: "Мем года",
-    subtitle: "MEME OF THE YEAR",
-    symbol: "笑"
-  },
-  {
-    number: "07",
-    title: "Участник года",
-    subtitle: "MEMBER OF THE YEAR",
-    symbol: "✧"
-  },
-  {
-    number: "08",
-    title: "Админ года",
-    subtitle: "ADMIN OF THE YEAR",
-    symbol: "♜"
-  },
-  {
-    number: "09",
-    title: "Позор года",
-    subtitle: "FLOP OF THE YEAR",
-    symbol: "✕"
-  },
-  {
-    number: "10",
-    title: "Интерактив года",
-    subtitle: "INTERACTION OF THE YEAR",
-    symbol: "✧"
-  }
-];
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const grid = document.querySelector("#nominationGrid");
 
-grid.innerHTML = nominations.map(item => `
-  <article class="nomination-card ${item.featured ? "featured" : ""}">
-    <span class="card-number">
-      ${item.number} / ${item.featured ? "MAIN TITLE" : "CATEGORY"}
-    </span>
+async function loadNominations() {
+  grid.innerHTML = "<p>Загрузка номинаций...</p>";
 
-    <span class="card-symbol">${item.symbol}</span>
+  const { data: nominations, error } = await db
+    .from("nominations")
+    .select("id, slug, title, sort_order")
+    .eq("is_active", true)
+    .order("sort_order");
 
-    <h3>${item.title}</h3>
+  if (error) {
+    grid.innerHTML = "<p>Не удалось загрузить номинации.</p>";
+    console.error(error);
+    return;
+  }
 
-    <p>${item.subtitle}</p>
-  </article>
-`).join("");
+  grid.innerHTML = nominations.map((item, index) => `
+    <article class="nomination-card ${
+      item.slug === "king" || item.slug === "queen" ? "featured" : ""
+    }">
+      <span class="card-number">
+        ${String(index + 1).padStart(2, "0")} / CATEGORY
+      </span>
+      <span class="card-symbol">✦</span>
+      <h3>${escapeHTML(item.title)}</h3>
+      <div class="candidate-list" id="candidates-${item.id}">
+        Загрузка участников...
+      </div>
+    </article>
+  `).join("");
+
+  for (const item of nominations) {
+    await loadCandidates(item.id);
+  }
+}
+
+async function loadCandidates(nominationId) {
+  const container = document.querySelector(
+    `#candidates-${nominationId}`
+  );
+
+  const { data, error } = await db
+    .from("candidates")
+    .select("id, display_name, photo_url")
+    .eq("nomination_id", nominationId)
+    .eq("is_active", true)
+    .order("sort_order");
+
+  if (error) {
+    container.textContent = "Не удалось загрузить участников.";
+    console.error(error);
+    return;
+  }
+
+  container.innerHTML = data.map(candidate => `
+    <div class="candidate">
+      ${
+        candidate.photo_url
+          ? `<img src="${escapeHTML(candidate.photo_url)}"
+                  alt=""
+                  class="candidate-photo">`
+          : ""
+      }
+      <span>${escapeHTML(candidate.display_name)}</span>
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+loadNominations();
